@@ -49,14 +49,14 @@
     return {image,release:()=>image.close()};
    }catch(_){/* Some phones only decode their camera format through Image. */}
   }
-  const dataUrl=await fileReader(blob,'url');
+  const url=root.URL.createObjectURL(blob);
   return new Promise((resolve,reject)=>{
    const image=new root.Image();
-   const release=()=>{image.removeAttribute('src');};
+   const release=()=>{image.removeAttribute('src');root.URL.revokeObjectURL(url);};
    const done=(error)=>{clearTimeout(timer);image.onload=image.onerror=null;if(error){release();reject(error);}else resolve({image,release});};
    const failure=()=>photoError(type==='image/heic'?'เครื่องนี้เปิดรูป HEIC ไม่ได้ กรุณาเลือก JPG หรือ PNG':'เปิดรูปนี้ไม่ได้ กรุณาเลือกไฟล์ที่เปิดดูได้หรือถ่ายใหม่',type==='image/heic'?'heic':'read');
    const timer=setTimeout(()=>done(failure()),15000);
-   image.onerror=()=>done(failure());image.onload=()=>done();image.src=dataUrl;
+   image.onerror=()=>done(failure());image.onload=()=>done();image.src=url;
   });
  }
  function jpeg(canvas,quality){
